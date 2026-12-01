@@ -110,3 +110,11 @@ The clustering method selector switches between K-means and a 23-component Gauss
 Teams are assigned to their maximum-posterior component. Details and membership lists display the corresponding probability, which is not a win or playoff probability. Mixture weights and probability-weighted component means are shown in cards. Clipped ellipses depict one standard deviation along each covariance principal axis; they are distribution contours, not confidence intervals. K-means reports inertia and Gaussian mixture reports average log likelihood; those are different objectives and should not be directly compared.
 
 `node tests/clusters-gmm.test.cjs` checks all 15 week/benchmark combinations, 23 components, normalized weights and posterior probabilities, positive-definite covariances, maximum-posterior assignments, independently recomputed Gaussian densities and likelihoods, reproducibility, multiple starts and known single-Gaussian moments. `node tests/clusters.test.cjs` also exercises the real renderer's method selector, contours, details and return to K-means.
+
+### Pareto selection
+
+The clustering page also offers **Pareto · select 12**. Higher standardized FEI and SOR are preferred. Non-dominated sorting creates successive fronts; complete fronts are selected until the next would exceed 12. A manual FEI/SOR weight (default 50/50) selects the remaining slots within that cutoff front. Exact score ties use team name. No training labels, similarity objective, fitted boundary or head-to-head rule is used. The selected set is dominance-preserving: a selected team cannot have an omitted team that is strictly better in one metric and no worse in the other. Identical profiles share a front and can straddle the cutoff only through the stated alphabetical tie-breaker.
+
+The chart retains all teams and colors by front, with thick filled rings identifying the 12 selected teams. A logo table shows the selected teams, their fronts and standardized values. Its order follows fronts and the manual score, rather than claiming an independently fitted national ranking.
+
+Run `node tests/clusters-pareto.test.cjs` for specialist/balanced examples, exact ties, all weeks/benchmarks at five weights, correct fronts and dominance preservation. `node tests/clusters.test.cjs` also exercises the Pareto controls and switching back to clustering.

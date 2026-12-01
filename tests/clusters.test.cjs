@@ -29,10 +29,10 @@ const ids=new Map();class Element{
  append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.children=nodes;}
  addEventListener(name,fn){this.events[name]=fn;}setAttribute(name,value){this[name]=value;}remove(){}
 }
-for(const id of ['cluster-algorithm','cluster-week','cluster-benchmark','cluster-focus','cluster-custom-field','cluster-custom-fei','cluster-chart','cluster-detail','cluster-list','cluster-method','cluster-status','cluster-error'])ids.set(id,new Element('div'));
+for(const id of ['cluster-algorithm','cluster-week','cluster-benchmark','cluster-focus','cluster-custom-field','cluster-custom-fei','cluster-chart','cluster-detail','cluster-list','cluster-method','cluster-status','cluster-error','cluster-plot-description','cluster-focus-label','pareto-controls','pareto-selection','cluster-membership-title','cluster-membership-note','pareto-table','pareto-weight-label','pareto-cutoff','pareto-weight'])ids.set(id,new Element('div'));
 ids.get('cluster-benchmark').options=Array.from({length:5},()=>({}));ids.get('cluster-week').value='13';ids.get('cluster-benchmark').value='2';
 c.document={getElementById:id=>ids.get(id),createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag)};
-for(const file of ['team-logos.js','clusters-gmm.js','clusters.js'])vm.runInContext(read(file),c);
+for(const file of ['team-logos.js','clusters-gmm.js','clusters-pareto.js','clusters.js'])vm.runInContext(read(file),c);
 assert.equal(ids.get('cluster-list').children.length,23);assert(ids.get('cluster-status').textContent.includes('138 teams · 23 clusters'));
 let svg=ids.get('cluster-chart').children[0];assert.equal(svg.children.filter(e=>e.class==='team-mark').length,138);assert.equal(svg.children.filter(e=>e.role==='img').length,23);
 ids.get('cluster-focus').value='1';ids.get('cluster-focus').events.change();assert(ids.get('cluster-list').children[0].className.includes('selected-card'));
@@ -49,3 +49,11 @@ const mark=svg.children.find(e=>e.class==='team-mark');mark.events.click();asser
 ids.get('cluster-focus').value='1';ids.get('cluster-focus').events.change();assert(ids.get('cluster-list').children[0].className.includes('selected-card'));
 ids.get('cluster-algorithm').value='kmeans';ids.get('cluster-algorithm').events.change();assert(ids.get('cluster-status').textContent.includes('within-cluster sum of squares'));assert(!ids.get('cluster-detail').textContent.includes('membership'));
 console.log('PASS: method selector switches between K-means and Gaussian mixture, renders 23 covariance contours, shows probabilities and preserves clustering controls.');
+
+ids.get('cluster-algorithm').value='pareto';ids.get('cluster-algorithm').events.change();
+assert(ids.get('cluster-status').textContent.includes('12 selected'));assert.equal(ids.get('pareto-table').children.length,12);assert.equal(ids.get('pareto-controls').hidden,false);
+svg=ids.get('cluster-chart').children[0];assert.equal(svg.children.filter(e=>e.class==='team-mark').length,138);assert.equal(svg.children.filter(e=>e.role==='img').length,0);
+assert.equal(svg.children.filter(e=>e.class==='team-mark'&&e.children.find(c=>c.tagName==='circle')['stroke-width']===5).length,12);
+ids.get('pareto-weight').value='100';ids.get('pareto-weight').events.input();assert.equal(ids.get('pareto-weight-label').textContent,'FEI 100% · SOR 0%');assert.equal(ids.get('pareto-table').children.length,12);
+ids.get('cluster-algorithm').value='kmeans';ids.get('cluster-algorithm').events.change();assert.equal(ids.get('pareto-controls').hidden,true);assert.equal(ids.get('cluster-list').children.length,23);
+console.log('PASS: Pareto selection, 12 highlighted logos/table rows, weight slider, front controls and return to K-means.');
