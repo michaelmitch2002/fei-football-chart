@@ -1,0 +1,76 @@
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id),BM=createBenchmarkModel(benchmarkData),cache=new Map();
+  let week='13',benchmark=2,focus=0,customFei={},result=null,selected=null;
+  const color=id=>{const hue=((id-1)*137.507764)%360;return `light-dark(hsl(${hue} 65% 40%),hsl(${hue} 65% 72%))`;};
+  const name=()=>['Elite','Good','Average','#12 team','Custom benchmark'][benchmark-1];
+  function element(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+  function svgNode(tag,attrs={},text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;}
+  function showTeam(p){selected=p.team;$('cluster-detail').textContent=`${p.team} · Cluster ${p.cluster} · FEI ${p.fei.toFixed(2)} (${p.x.toFixed(3)} SD) · SOR ${p.sor.toFixed(3)} (${p.y.toFixed(3)} SD)`;}
+  function setFocus(id){focus=Number(id);$('cluster-focus').value=String(focus);drawChart();drawList();}
+  function drawChart(){
+    const container=$('cluster-chart');container.replaceChildren();
+    const size=900,left=72,top=32,span=796;
+    const values=result.points.flatMap(p=>[p.x,p.y]);const low=Math.floor(Math.min(...values,0)-.35),high=Math.ceil(Math.max(...values,0)+.35);
+    const x=v=>left+(v-low)/(high-low)*span,y=v=>top+span-(v-low)/(high-low)*span;
+    const svg=svgNode('svg',{viewBox:`0 0 ${size} ${size}`,class:'chart',role:'group','aria-label':`Week ${week}: all 138 FBS teams in 23 K-means clusters. Horizontal axis FEI standard deviations; vertical axis SOR standard deviations.`});
+    for(let tick=low;tick<=high;tick++){
+      for(const line of [{x1:x(tick),x2:x(tick),y1:top,y2:top+span},{x1:left,x2:left+span,y1:y(tick),y2:y(tick)}])svg.append(svgNode('line',{...line,stroke:tick===0?'var(--muted)':'var(--line)','stroke-dasharray':tick===0?'4 4':''}));
+      svg.append(svgNode('text',{x:x(tick),y:top+span+24,'text-anchor':'middle'},tick));svg.append(svgNode('text',{x:left-14,y:y(tick)+4,'text-anchor':'end'},tick));
+    }
+    svg.append(svgNode('rect',{x:left,y:top,width:span,height:span,fill:'none',stroke:'var(--line)'}));
+    svg.append(svgNode('text',{x:left+span/2,y:883,'text-anchor':'middle',class:'axis-label'},'FEI · standard deviations →'));
+    svg.append(svgNode('text',{transform:`translate(20 ${top+span/2}) rotate(-90)`,'text-anchor':'middle',class:'axis-label'},'SOR · standard deviations →'));
+    const points=[...result.points].sort((a,b)=>Number(a.cluster===focus)-Number(b.cluster===focus));
+    for(const p of points){
+      const active=!focus||p.cluster===focus;
+      const mark=svgNode('g',{class:'team-mark',tabindex:0,role:'button','aria-label':`${p.team}, cluster ${p.cluster}, FEI ${p.x.toFixed(2)} SD, SOR ${p.y.toFixed(2)} SD`,opacity:active?1:.12,transform:`translate(${x(p.x)} ${y(p.y)})`});
+      mark.append(svgNode('title',{},`${p.team} · Cluster ${p.cluster} · FEI ${p.fei.toFixed(2)} / ${p.x.toFixed(3)} SD · SOR ${p.sor.toFixed(3)} / ${p.y.toFixed(3)} SD`));
+      mark.append(svgNode('circle',{r:focus&&active?15:12,fill:'var(--page)',stroke:color(p.cluster),'stroke-width':3}));
+      if(personalLogos[p.team]){const image=svgNode('image',{href:personalLogos[p.team],x:-9,y:-9,width:18,height:18,preserveAspectRatio:'xMidYMid meet','pointer-events':'none'});image.addEventListener('error',()=>image.remove());mark.append(image);}
+      const select=()=>showTeam(p);mark.addEventListener('click',select);mark.addEventListener('focus',select);mark.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});svg.append(mark);
+    }
+    for(const c of result.clusters){
+      const active=!focus||c.id===focus;
+      const center=svgNode('g',{opacity:active?1:.15,'aria-label':`Cluster ${c.id} center`,role:'img'});
+      center.append(svgNode('title',{},`Cluster ${c.id} center · ${c.members.length} teams · FEI ${c.x.toFixed(3)} SD · SOR ${c.y.toFixed(3)} SD`));
+      center.append(svgNode('path',{d:`M ${x(c.x)-5} ${y(c.y)} H ${x(c.x)+5} M ${x(c.x)} ${y(c.y)-5} V ${y(c.y)+5}`,fill:'none',stroke:'var(--page)','stroke-width':5,'pointer-events':'none'}));
+      center.append(svgNode('path',{d:`M ${x(c.x)-5} ${y(c.y)} H ${x(c.x)+5} M ${x(c.x)} ${y(c.y)-5} V ${y(c.y)+5}`,fill:'none',stroke:color(c.id),'stroke-width':2,'pointer-events':'none'}));svg.append(center);
+    }
+    container.append(svg);
+  }
+  function drawList(){
+    const list=$('cluster-list');list.replaceChildren();
+    for(const c of result.clusters){
+      const card=element('section',undefined,'cluster-card'+(focus===c.id?' selected-card':'')),heading=element('h3'),swatch=element('span',undefined,'swatch');swatch.style.setProperty('--cluster-color',color(c.id));heading.append(swatch,element('span',`Cluster ${c.id} · ${c.members.length} ${c.members.length===1?'team':'teams'}`));
+      const button=element('button',focus===c.id?'Show all clusters':'Highlight cluster '+c.id);button.type='button';button.setAttribute('aria-pressed',String(focus===c.id));button.addEventListener('click',()=>setFocus(focus===c.id?0:c.id));
+      card.append(heading,element('p',`Center: FEI ${c.x.toFixed(2)} SD · SOR ${c.y.toFixed(2)} SD`,'muted'),button);
+      const ul=element('ul');for(const p of c.members.sort((a,b)=>b.x-a.x||b.y-a.y||a.team.localeCompare(b.team))){const li=element('li',undefined,'team-label');if(personalLogos[p.team]){const image=element('img');image.src=personalLogos[p.team];image.alt='';image.loading='lazy';image.addEventListener('error',()=>{image.hidden=true;});li.append(image);}li.append(element('span',p.team));ul.append(li);}card.append(ul);list.append(card);
+    }
+  }
+  function recalculate(){
+    try{
+      $('cluster-error').hidden=true;focus=0;
+      const fei=benchmark===4?BM.top12(week):customFei[week]??BM.top12(week),custom=benchmark>3;
+      $('cluster-custom-field').hidden=benchmark!==5;$('cluster-custom-fei').min=BM.bounds(week)[0];$('cluster-custom-fei').max=BM.bounds(week)[1];$('cluster-custom-fei').value=fei;
+      $('cluster-benchmark').options[3].textContent='#12 team · FEI '+BM.top12(week).toFixed(2)+' · estimated';
+      const records=custom?BM.rows(week,fei):weekSnapshots[week].record;
+      const key=week+'|'+benchmark+'|'+(custom?fei:'published');
+      if(!cache.has(key)){
+        const points=buildScores(weeklyRatings[week],records,0,custom?1:benchmark).map(r=>({team:r.team,fei:r.fei,sor:r.sor,x:r.feiZ,y:r.sorZ}));cache.set(key,TeamClusters.fit(points,23));
+      }
+      result=cache.get(key);$('cluster-focus').replaceChildren();
+      const all=element('option','All clusters');all.value='0';$('cluster-focus').append(all);
+      result.clusters.forEach(c=>{const o=element('option',`Cluster ${c.id} · ${c.members.length} teams`);o.value=String(c.id);$('cluster-focus').append(o);});
+      $('cluster-status').textContent=`Week ${week} · ${result.points.length} teams · 23 clusters · within-cluster sum of squares ${result.inertia.toFixed(3)} · best of ${result.starts} starts`;
+      $('cluster-method').textContent=name()+' SOR benchmark'+(custom?` · benchmark FEI ${fei.toFixed(3)} (~#${BM.rank(week,fei)}) · estimated`:' · published metric')+'. No ranking weights or committee labels are used.';
+      if(selected&&result.points.some(p=>p.team===selected))showTeam(result.points.find(p=>p.team===selected));else $('cluster-detail').textContent='Select a team to see its profile.';
+      drawChart();drawList();
+    }catch(error){$('cluster-chart').replaceChildren();$('cluster-list').replaceChildren();$('cluster-error').hidden=false;$('cluster-error').textContent=error.message;$('cluster-status').textContent='Clustering unavailable.';}
+  }
+  $('cluster-week').addEventListener('change',()=>{week=$('cluster-week').value;recalculate();});
+  $('cluster-benchmark').addEventListener('change',()=>{benchmark=Number($('cluster-benchmark').value);recalculate();});
+  $('cluster-custom-fei').addEventListener('change',()=>{const v=Number($('cluster-custom-fei').value),[low,high]=BM.bounds(week);customFei[week]=Math.max(low,Math.min(high,Number.isFinite(v)?v:BM.top12(week)));recalculate();});
+  $('cluster-focus').addEventListener('change',()=>setFocus($('cluster-focus').value));
+  recalculate();
+})();

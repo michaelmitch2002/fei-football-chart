@@ -94,3 +94,11 @@ Run `node tests/benchmark.test.cjs` for weekly #12 selection, expected-loss arit
 ## Temporary visibility setting
 
 Benchmark FEI fitting is temporarily hidden on the public pages. The joint-fit actions, explanation, personal opt-in and custom/fitted benchmark selector are hidden; joint fitting cannot be restored from an old personal draft. Previously selected custom benchmarks fall back to the week-specific #12 benchmark. The implementation and expected-loss outputs remain available for restoring this feature later. Elite, good, average and #12 benchmark options, and ordinary FEI/SOR weight fits, remain available. No metric data or scoring calculations changed.
+
+## Team clusters
+
+`clusters.html` is a separate exploratory page with 23 K-means clusters over all 138 FBS teams. Inputs are the selected week's population-standardized FEI and selected-benchmark SOR, with equal feature weight. Week 11–13, elite/good/average published SOR, estimated #12 SOR and custom benchmark SOR are supported. Clustering does not use committee ranks, head-to-head, the ranking slider or joint fitting. Existing rankings and projection arithmetic are unchanged.
+
+`clusters-engine.js` implements seeded K-means++ initialization and Lloyd updates across 32 starts, retaining minimum inertia among converged solutions. Empty groups are repaired using a farthest point from a cluster with more than one member; non-finite inputs, invalid counts and too few distinct profiles are rejected. Cluster IDs are ordered by center FEI for navigation, not interpreted as ranks. Colors and IDs are recomputed independently by week/benchmark and are not longitudinal identities. This is a local optimum, not a claim of 23 natural football tiers.
+
+The responsive plot uses equal standard-deviation scales on both axes, actual team coordinates without jitter, logos, cluster-colored outlines, center marks and keyboard-accessible team details. A cluster selector highlights small groups; membership cards list every team and center. Tests: `node tests/clusters.test.cjs` covers all 15 saved-week/benchmark combinations, 23 nonempty clusters, unique membership, centroids, inertia, nearest-center assignments, reproducibility, multiple starts, feature scaling, invalid inputs and renderer/control events.
