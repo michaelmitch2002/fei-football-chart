@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   const $=id=>document.getElementById(id),BM=createBenchmarkModel(benchmarkData),cache=new Map();
-  let algorithm='kmeans',week='13',benchmark=2,focus=0,customFei={},result=null,selected=null,feiWeight=.5;
+  let algorithm='kmeans',week='13',benchmark=2,focus=0,customFei={},result=null,selected=null,feiWeight=.5,kmeansWeight=.5;
   const groupName=()=>algorithm==='pareto'?'Front':'Cluster';
   const clusteringDescription=$('cluster-plot-description').textContent;
   const color=id=>{const hue=((id-1)*137.507764)%360;return `light-dark(hsl(${hue} 65% 40%),hsl(${hue} 65% 72%))`;};
@@ -62,6 +62,9 @@
   }
   function drawPareto(){
     const enabled=algorithm==='pareto';
+    $('kmeans-controls').hidden=algorithm!=='kmeans';
+    $('kmeans-weight-label').textContent=`FEI ${Math.round(kmeansWeight*100)}% · SOR ${100-Math.round(kmeansWeight*100)}%`;
+    $('kmeans-weight').setAttribute('aria-valuetext',$('kmeans-weight-label').textContent);
     $('pareto-controls').hidden=!enabled;$('pareto-selection').hidden=!enabled;
     $('cluster-focus-label').textContent=enabled?'Highlight a front':'Highlight a cluster';
     $('cluster-membership-title').textContent=enabled?'Pareto fronts':'Cluster membership';
@@ -85,15 +88,15 @@
       $('cluster-custom-field').hidden=benchmark!==5;$('cluster-custom-fei').min=BM.bounds(week)[0];$('cluster-custom-fei').max=BM.bounds(week)[1];$('cluster-custom-fei').value=fei;
       $('cluster-benchmark').options[3].textContent='#12 team · FEI '+BM.top12(week).toFixed(2)+' · estimated';
       const records=custom?BM.rows(week,fei):weekSnapshots[week].record;
-      const key=algorithm+'|'+(algorithm==='pareto'?feiWeight:'')+'|'+week+'|'+benchmark+'|'+(custom?fei:'published');
+      const key=algorithm+'|'+(algorithm==='pareto'?feiWeight:algorithm==='kmeans'?kmeansWeight:'')+'|'+week+'|'+benchmark+'|'+(custom?fei:'published');
       if(!cache.has(key)){
-        const points=buildScores(weeklyRatings[week],records,0,custom?1:benchmark).map(r=>({team:r.team,fei:r.fei,sor:r.sor,x:r.feiZ,y:r.sorZ}));cache.set(key,algorithm==='pareto'?TeamPareto.fit(points,12,feiWeight):algorithm==='gmm'?GaussianMixture.fit(points,23):TeamClusters.fit(points,23));
+        const points=buildScores(weeklyRatings[week],records,0,custom?1:benchmark).map(r=>({team:r.team,fei:r.fei,sor:r.sor,x:r.feiZ,y:r.sorZ}));cache.set(key,algorithm==='pareto'?TeamPareto.fit(points,12,feiWeight):algorithm==='gmm'?GaussianMixture.fit(points,23):TeamClusters.fit(points,23,{feiWeight:kmeansWeight}));
       }
       result=cache.get(key);$('cluster-focus').replaceChildren();
       const all=element('option',algorithm==='pareto'?'All fronts':'All clusters');all.value='0';$('cluster-focus').append(all);
       result.clusters.forEach(c=>{const o=element('option',`${groupName()} ${c.id} · ${c.members.length} teams`);o.value=String(c.id);$('cluster-focus').append(o);});
-      $('cluster-status').textContent=algorithm==='pareto'?`Week ${week} · ${result.points.length} teams · ${result.clusters.length} Pareto fronts · 12 selected · cutoff front ${result.cutoffFront}`:algorithm==='gmm'?`Week ${week} · ${result.points.length} teams · 23 Gaussian components · ${result.clusters.filter(c=>c.members.length).length} occupied groups · average log likelihood ${result.averageLogLikelihood.toFixed(3)} · best of ${result.starts} starts`:`Week ${week} · ${result.points.length} teams · 23 clusters · within-cluster sum of squares ${result.inertia.toFixed(3)} · best of ${result.starts} starts`;
-      $('cluster-method').textContent=methodName()+' · '+name()+' SOR benchmark'+(custom?` · benchmark FEI ${fei.toFixed(3)} (~#${BM.rank(week,fei)}) · estimated`:' · published metric')+(algorithm==='pareto'?'. Higher FEI and SOR are preferred. No committee labels are used.':'. No ranking weights or committee labels are used.');
+      $('cluster-status').textContent=algorithm==='pareto'?`Week ${week} · ${result.points.length} teams · ${result.clusters.length} Pareto fronts · 12 selected · cutoff front ${result.cutoffFront}`:algorithm==='gmm'?`Week ${week} · ${result.points.length} teams · 23 Gaussian components · ${result.clusters.filter(c=>c.members.length).length} occupied groups · average log likelihood ${result.averageLogLikelihood.toFixed(3)} · best of ${result.starts} starts`:`Week ${week} · ${result.points.length} teams · 23 clusters · weighted within-cluster sum of squares ${result.inertia.toFixed(3)} · best of ${result.starts} starts`;
+      $('cluster-method').textContent=methodName()+' · '+name()+' SOR benchmark'+(custom?` · benchmark FEI ${fei.toFixed(3)} (~#${BM.rank(week,fei)}) · estimated`:' · published metric')+(algorithm==='pareto'?'. Higher FEI and SOR are preferred. No committee labels are used.':algorithm==='kmeans'?`. Axis weights: FEI ${Math.round(kmeansWeight*100)}% · SOR ${100-Math.round(kmeansWeight*100)}%. No committee labels are used.`:'. No ranking weights or committee labels are used.');
       drawPareto();
       if(selected&&result.points.some(p=>p.team===selected))showTeam(result.points.find(p=>p.team===selected));else $('cluster-detail').textContent='Select a team to see its profile.';
       drawChart();drawList();
@@ -105,5 +108,6 @@
   $('cluster-custom-fei').addEventListener('change',()=>{const v=Number($('cluster-custom-fei').value),[low,high]=BM.bounds(week);customFei[week]=Math.max(low,Math.min(high,Number.isFinite(v)?v:BM.top12(week)));recalculate();});
   $('cluster-focus').addEventListener('change',()=>setFocus($('cluster-focus').value));
   $('pareto-weight').addEventListener('input',()=>{feiWeight=Number($('pareto-weight').value)/100;recalculate();});
+  $('kmeans-weight').addEventListener('input',()=>{kmeansWeight=Number($('kmeans-weight').value)/100;recalculate();});
   recalculate();
 })();

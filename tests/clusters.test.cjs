@@ -29,7 +29,7 @@ const ids=new Map();class Element{
  append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.children=nodes;}
  addEventListener(name,fn){this.events[name]=fn;}setAttribute(name,value){this[name]=value;}remove(){}
 }
-for(const id of ['cluster-algorithm','cluster-week','cluster-benchmark','cluster-focus','cluster-custom-field','cluster-custom-fei','cluster-chart','cluster-detail','cluster-list','cluster-method','cluster-status','cluster-error','cluster-plot-description','cluster-focus-label','pareto-controls','pareto-selection','cluster-membership-title','cluster-membership-note','pareto-table','pareto-weight-label','pareto-cutoff','pareto-weight'])ids.set(id,new Element('div'));
+for(const id of ['cluster-algorithm','cluster-week','cluster-benchmark','cluster-focus','cluster-custom-field','cluster-custom-fei','cluster-chart','cluster-detail','cluster-list','cluster-method','cluster-status','cluster-error','cluster-plot-description','cluster-focus-label','pareto-controls','pareto-selection','cluster-membership-title','cluster-membership-note','pareto-table','pareto-weight-label','pareto-cutoff','pareto-weight','kmeans-controls','kmeans-weight','kmeans-weight-label'])ids.set(id,new Element('div'));
 ids.get('cluster-benchmark').options=Array.from({length:5},()=>({}));ids.get('cluster-week').value='13';ids.get('cluster-benchmark').value='2';
 c.document={getElementById:id=>ids.get(id),createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag)};
 for(const file of ['team-logos.js','clusters-gmm.js','clusters-pareto.js','clusters.js'])vm.runInContext(read(file),c);
@@ -57,3 +57,10 @@ assert.equal(svg.children.filter(e=>e.class==='team-mark'&&e.children.find(c=>c.
 ids.get('pareto-weight').value='100';ids.get('pareto-weight').events.input();assert.equal(ids.get('pareto-weight-label').textContent,'FEI 100% · SOR 0%');assert.equal(ids.get('pareto-table').children.length,12);
 ids.get('cluster-algorithm').value='kmeans';ids.get('cluster-algorithm').events.change();assert.equal(ids.get('pareto-controls').hidden,true);assert.equal(ids.get('cluster-list').children.length,23);
 console.log('PASS: Pareto selection, 12 highlighted logos/table rows, weight slider, front controls and return to K-means.');
+
+ids.get('kmeans-weight').value='80';ids.get('kmeans-weight').events.input();
+assert.equal(ids.get('kmeans-weight-label').textContent,'FEI 80% · SOR 20%');assert.equal(ids.get('cluster-list').children.length,23);assert.equal(ids.get('kmeans-controls').hidden,false);assert(ids.get('cluster-method').textContent.includes('FEI 80%'));
+ids.get('cluster-algorithm').value='gmm';ids.get('cluster-algorithm').events.change();assert.equal(ids.get('kmeans-controls').hidden,true);assert(ids.get('cluster-status').textContent.includes('23 Gaussian components'));
+ids.get('cluster-algorithm').value='pareto';ids.get('cluster-algorithm').events.change();assert.equal(ids.get('kmeans-controls').hidden,true);assert.equal(ids.get('pareto-table').children.length,12);
+ids.get('cluster-algorithm').value='kmeans';ids.get('cluster-algorithm').events.change();assert.equal(ids.get('kmeans-weight-label').textContent,'FEI 80% · SOR 20%');
+console.log('PASS: K-means axis slider recalculates, preserves its weight, and hides for Gaussian mixture and Pareto.');

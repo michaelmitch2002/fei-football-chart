@@ -1,11 +1,13 @@
 /* K-means++ initialization, Lloyd updates, and reproducible multiple starts. */
 (function(root){
-  const distance=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
-  function fit(input,k=23,{starts=32,maxIterations=300,seed=20261130}={}){
+  function fit(input,k=23,{starts=32,maxIterations=300,seed=20261130,feiWeight=null}={}){
+    if(feiWeight!==null&&(!Number.isFinite(feiWeight)||feiWeight<0||feiWeight>1))throw Error('Invalid FEI weight');
+    const wx=feiWeight===null?1:feiWeight,wy=feiWeight===null?1:1-feiWeight;
+    const distance=(a,b)=>wx*(a.x-b.x)**2+wy*(a.y-b.y)**2;
     const points=input.map(p=>({...p})).sort((a,b)=>a.team.localeCompare(b.team));
     if(!Number.isInteger(k)||k<1||k>points.length)throw Error('Invalid cluster count');
     if(points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))throw Error('Coordinates must be finite');
-    if(new Set(points.map(p=>p.x+'|'+p.y)).size<k)throw Error('More clusters than distinct profiles');
+    if(new Set(points.map(p=>(wx?p.x:0)+'|'+(wy?p.y:0))).size<k)throw Error('More clusters than distinct profiles on the weighted axes');
     let best;
     for(let start=0;start<starts;start++){
       let state=(seed+Math.imul(start+1,2654435761))>>>0;
@@ -45,7 +47,7 @@
     const order=best.centers.map((c,i)=>({...c,old:i})).sort((a,b)=>b.x-a.x||b.y-a.y),mapping=new Map(order.map((c,i)=>[c.old,i]));
     const clusters=order.map((c,i)=>({id:i+1,x:c.x,y:c.y,members:[]}));
     points.forEach((p,i)=>clusters[mapping.get(best.labels[i])].members.push({...p,cluster:mapping.get(best.labels[i])+1}));
-    return {clusters,inertia:best.inertia,iterations:best.iterations,starts,k,points:clusters.flatMap(c=>c.members)};
+    return {clusters,feiWeight,inertia:best.inertia,iterations:best.iterations,starts,k,points:clusters.flatMap(c=>c.members)};
   }
   root.TeamClusters={fit};
 })(typeof globalThis==='object'?globalThis:this);

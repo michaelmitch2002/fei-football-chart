@@ -118,3 +118,9 @@ The clustering page also offers **Pareto · select 12**. Higher standardized FEI
 The chart retains all teams and colors by front, with thick filled rings identifying the 12 selected teams. A logo table shows the selected teams, their fronts and standardized values. Its order follows fronts and the manual score, rather than claiming an independently fitted national ranking.
 
 Run `node tests/clusters-pareto.test.cjs` for specialist/balanced examples, exact ties, all weeks/benchmarks at five weights, correct fronts and dominance preservation. `node tests/clusters.test.cjs` also exercises the Pareto controls and switching back to clustering.
+
+### Weighted K-means
+
+K-means has its own FEI/SOR slider, defaulting to 50/50, visible only for that method. It minimizes `w * ΔFEI_SD² + (1-w) * ΔSOR_SD²` in initialization, assignment, empty-cluster recovery, and selection of the best of 32 starts. Centroids and team positions remain in the original standardized coordinates. At 0% or 100%, the ignored axis has no effect on distance; the engine validates the number of distinct profiles on the active axes. The Gaussian mixture initialization still uses the original unweighted engine defaults. Pareto retains its separate cutoff weight.
+
+At 50/50 the objective is half the previous unweighted objective, with the same tested partitions. The displayed inertia is now explicitly the weighted sum of squares. Run `node tests/clusters-weighted.test.cjs` for all weeks and benchmarks at five weights, known-optimum fixtures, one-axis endpoints, and 50/50 equivalence.
