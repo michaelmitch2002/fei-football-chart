@@ -90,3 +90,7 @@ The optional joint nonlinear least-squares fit chooses benchmark FEI and SOR wei
 Main rankings run the joint fit locally after allowing the fitting status to paint, and can restore it with “Use joint fit.” A custom/fitted benchmark field exposes the fitted FEI. Week 13 committee fitting remains unavailable until the matching release is supplied; personal fitting works for Week 13. Personal results include eight fixed fits and, when requested, two joint fits; results highlight all minimum-error matches and compare the selected model’s order with the visitor’s order. All worker execution and rankings stay in the browser.
 
 Run `node tests/benchmark.test.cjs` for weekly #12 selection, expected-loss arithmetic, bounds, objective parity, the baseline guarantee, both projection snapshots and the actual personal worker’s ten fits. The existing projection and Week 13 tests continue to check all original benchmark behavior.
+
+## Temporary visibility setting
+
+Benchmark FEI fitting is temporarily hidden on the public pages. The joint-fit actions, explanation, personal opt-in and custom/fitted benchmark selector are hidden; joint fitting cannot be restored from an old personal draft. Previously selected custom benchmarks fall back to the week-specific #12 benchmark. The implementation and expected-loss outputs remain available for restoring this feature later. Elite, good, average and #12 benchmark options, and ordinary FEI/SOR weight fits, remain available. No metric data or scoring calculations changed.

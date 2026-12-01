@@ -5,6 +5,7 @@
   const names = weeklyRatings[latestWeek].map(row => row[0]).sort((a,b) => a.localeCompare(b));
   const canonical = new Map(names.map(name => [name.toLowerCase(),name]));
   const benchmarkNames = ['Elite','Good','Average','#12 team','Joint fitted benchmark'];
+  const benchmarkFittingEnabled=false;
   const BM=createBenchmarkModel(benchmarkData),jointInput=$('personal-joint-fit');
   const lossInput=$('personal-fit-loss');
   const storageKey = 'fei-personal-ranking-v1';
@@ -34,7 +35,7 @@
   }
   updateChoices();
   lossInput.value=saved.fitLoss==='weighted'?'weighted':'uniform';
-  jointInput.checked=!!saved.jointFit;jointInput.addEventListener('change',saveDraft);
+  jointInput.checked=benchmarkFittingEnabled&&!!saved.jointFit;jointInput.addEventListener('change',saveDraft);
   lossInput.addEventListener('change',saveDraft);
   function saveDraft() {
     try { localStorage.setItem(storageKey,JSON.stringify({week:latestWeek,fitLoss:lossInput.value,jointFit:jointInput.checked,teams:inputs.map(input=>input.value)})); $('draft-status').textContent='Draft saved in this browser'; }
@@ -44,7 +45,7 @@
   inputs.forEach((input,i) => input.addEventListener('change',()=>{updateChoices();updateLogo(input,entryLogos[i]);saveDraft();}));
   function error(message) { $('form-error').textContent=message; $('form-error').hidden=false; }
   function setBusy(value) {
-    busy=value; $('submit-ranking').disabled=value; lossInput.disabled=value;jointInput.disabled=value;
+    busy=value; $('submit-ranking').disabled=value; lossInput.disabled=value;jointInput.disabled=value||!benchmarkFittingEnabled;
     inputs.forEach(input=>input.disabled=value); $('personal-form').setAttribute('aria-busy',String(value));
   }
   // Run fixed-benchmark exact fits and optional joint approximate fits in a worker.
@@ -109,7 +110,7 @@
     const seen=new Set();
     for(let i=0;i<teams.length;i++) { if(seen.has(teams[i])) { error(teams[i]+' appears more than once. Select 25 different teams.'); inputs[i].focus(); return; } seen.add(teams[i]); }
     inputs.forEach((input,i)=>input.value=teams[i]); saveDraft();
-    submitted={week:latestWeek,teams,weighted:lossInput.value==='weighted',joint:jointInput.checked}; $('personal-results').hidden=true; setBusy(true);
+    submitted={week:latestWeek,teams,weighted:lossInput.value==='weighted',joint:benchmarkFittingEnabled&&jointInput.checked}; $('personal-results').hidden=true; setBusy(true);
     $('progress').textContent='Fitting published benchmarks, the #12 team benchmark'+(submitted.joint?' and benchmark FEI jointly':'')+'…';
     try {
       if(worker) worker.terminate();
