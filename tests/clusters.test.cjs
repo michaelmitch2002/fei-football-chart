@@ -29,10 +29,10 @@ const ids=new Map();class Element{
  append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.children=nodes;}
  addEventListener(name,fn){this.events[name]=fn;}setAttribute(name,value){this[name]=value;}remove(){}
 }
-for(const id of ['cluster-week','cluster-benchmark','cluster-focus','cluster-custom-field','cluster-custom-fei','cluster-chart','cluster-detail','cluster-list','cluster-method','cluster-status','cluster-error'])ids.set(id,new Element('div'));
+for(const id of ['cluster-algorithm','cluster-week','cluster-benchmark','cluster-focus','cluster-custom-field','cluster-custom-fei','cluster-chart','cluster-detail','cluster-list','cluster-method','cluster-status','cluster-error'])ids.set(id,new Element('div'));
 ids.get('cluster-benchmark').options=Array.from({length:5},()=>({}));ids.get('cluster-week').value='13';ids.get('cluster-benchmark').value='2';
 c.document={getElementById:id=>ids.get(id),createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag)};
-for(const file of ['team-logos.js','clusters.js'])vm.runInContext(read(file),c);
+for(const file of ['team-logos.js','clusters-gmm.js','clusters.js'])vm.runInContext(read(file),c);
 assert.equal(ids.get('cluster-list').children.length,23);assert(ids.get('cluster-status').textContent.includes('138 teams · 23 clusters'));
 let svg=ids.get('cluster-chart').children[0];assert.equal(svg.children.filter(e=>e.class==='team-mark').length,138);assert.equal(svg.children.filter(e=>e.role==='img').length,23);
 ids.get('cluster-focus').value='1';ids.get('cluster-focus').events.change();assert(ids.get('cluster-list').children[0].className.includes('selected-card'));
@@ -41,3 +41,11 @@ ids.get('cluster-benchmark').value='4';ids.get('cluster-benchmark').events.chang
 ids.get('cluster-benchmark').value='5';ids.get('cluster-benchmark').events.change();assert.equal(ids.get('cluster-custom-field').hidden,false);
 ids.get('cluster-custom-fei').value='999';ids.get('cluster-custom-fei').events.change();assert(Number(ids.get('cluster-custom-fei').value)<=c.BM.bounds(11)[1]);
 console.log('PASS: all 15 week/benchmark configurations; 23 nonempty clusters; unique membership; exact centroids and inertia; nearest-center assignments; deterministic starts; standardization; known optimum; validation and page events.');
+ids.get('cluster-week').value='13';ids.get('cluster-week').events.change();ids.get('cluster-benchmark').value='2';ids.get('cluster-benchmark').events.change();
+ids.get('cluster-algorithm').value='gmm';ids.get('cluster-algorithm').events.change();
+assert(ids.get('cluster-status').textContent.includes('23 Gaussian components'));assert(ids.get('cluster-status').textContent.includes('average log likelihood'));assert.equal(ids.get('cluster-list').children.length,23);
+svg=ids.get('cluster-chart').children[0];assert.equal(svg.children.find(e=>e['clip-path']==='url(#cluster-contour-clip)').children.length,23);
+const mark=svg.children.find(e=>e.class==='team-mark');mark.events.click();assert(ids.get('cluster-detail').textContent.includes('membership'));
+ids.get('cluster-focus').value='1';ids.get('cluster-focus').events.change();assert(ids.get('cluster-list').children[0].className.includes('selected-card'));
+ids.get('cluster-algorithm').value='kmeans';ids.get('cluster-algorithm').events.change();assert(ids.get('cluster-status').textContent.includes('within-cluster sum of squares'));assert(!ids.get('cluster-detail').textContent.includes('membership'));
+console.log('PASS: method selector switches between K-means and Gaussian mixture, renders 23 covariance contours, shows probabilities and preserves clustering controls.');
