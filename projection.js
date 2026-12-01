@@ -1,10 +1,10 @@
 (function(){
   'use strict';
-  const D=projectionData,E=ProjectionEngine,storageKey='fei-projection-week12-v3';
+  const D=projectionData,E=ProjectionEngine,storageKey='fei-projection-week'+D.week+'-v3';
   const mainIds=new Set(D.games.map(g=>g.id));
   const state={version:3,benchmark:1,feiWeight:.5,headToHead:true,results:E.defaultResults(D),answers:{},championships:{}};
   try{
-    const saved=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem('fei-projection-week12-v2')||localStorage.getItem('fei-projection-week12-v1')||'null');
+    const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
     if(saved){
       if([0,1,2].includes(saved.benchmark))state.benchmark=saved.benchmark;
       if(Number.isFinite(saved.feiWeight) && saved.feiWeight>=0 && saved.feiWeight<=1)state.feiWeight=saved.feiWeight;
@@ -44,7 +44,7 @@
     const spread=vegas?' ('+String(source.spread).replace('-','−')+')':'';
     const box=select(id,'Winner · '+(vegas?'Vegas':'FEI')+' favorite: '+game.favorite+spread,[['','Leave unselected'],[game.away,game.away+(game.favorite===game.away?suffix:'')],[game.home,game.home+(game.favorite===game.home?suffix:'')]],state.results[game.id],handler);
     const note=el('small');
-    if(vegas){const link=el('a',source.name+' line');link.href=source.url;note.append(link,el('span',' · as of November 25, 2026'));}
+    if(vegas){const link=el('a',source.name+' line');link.href=source.url;note.append(link,el('span',' · as of '+source.asOf));}
     else note.textContent='FEI fallback · no verified game line available for this matchup and venue.';
     box.append(note);return box;
   }
@@ -54,6 +54,7 @@
   }
   function renderGames(){
     const container=document.getElementById('projection-games');container.replaceChildren();
+    if(!D.games.length)container.append(el('p','No remaining regular-season games for the tracked contenders. Choose conference championship results below.','muted'));
     D.games.forEach((g,i)=>{
       const card=el('section',undefined,'game'),heading=el('h3',undefined,'matchup');
       heading.append(teamNode(g.away),el('span',g.neutral?'vs.':'at'),teamNode(g.home));
@@ -126,12 +127,14 @@
     const regular=D.games.filter(g=>state.results[g.id]).length;
     const titles=Object.values(state.championships).filter(id=>state.results[id]).length;
     document.getElementById('projection-status').textContent=regular+' of '+D.games.length+' regular-season games selected · '+titles+' championship results selected. Scores use all 138 FBS teams; playoff eligibility is limited to the 20 tracked contenders.';
-    document.getElementById('projection-caption').textContent=['Elite','Good','Average'][state.benchmark]+' benchmark · '+(state.headToHead?'head-to-head applied':'score-only ranking')+' · Week 12 FEI ratings held fixed.';
+    document.getElementById('projection-caption').textContent=['Elite','Good','Average'][state.benchmark]+' benchmark · '+(state.headToHead?'head-to-head applied':'score-only ranking')+' · Week '+D.week+' FEI ratings held fixed.';
     document.getElementById('projection-weights').textContent='FEI '+(state.feiWeight*100).toFixed(0)+'% · SOR '+((1-state.feiWeight)*100).toFixed(0)+'%';
     ProjectionChart.render(rows,D.tracked,state.headToHead);
     ProjectionPlayoff.render(D,rows,state.results,state.championships);
   }
-  const benchmark=document.getElementById('projection-benchmark');benchmark.value=String(state.benchmark);
+  const benchmark=document.getElementById('projection-benchmark');
+  [...benchmark.options].forEach((option,i)=>{option.textContent=['Elite','Good','Average'][i]+' (~#'+D.benchmarkRanks[i]+')';});
+  benchmark.value=String(state.benchmark);
   benchmark.addEventListener('change',()=>{state.benchmark=Number(benchmark.value);renderProjection();save();});
   const weight=document.getElementById('projection-weight');weight.value=String(state.feiWeight*100);
   weight.addEventListener('input',()=>{state.feiWeight=Number(weight.value)/100;renderProjection();save();});

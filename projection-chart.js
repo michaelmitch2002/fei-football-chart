@@ -11,7 +11,7 @@
     const container=document.getElementById('projection-bubbles');
     const width=Math.max(240,container.getBoundingClientRect().width||800);
     const shown=current.filter(r=>trackedTeams.includes(r.team));
-    const groups=[{title:'CFP top 15',teams:trackedTeams.slice(0,15)},{title:'Group of 5 contenders',teams:trackedTeams.slice(15)}];
+    const groups=[{title:'Week 12 CFP top 15',teams:trackedTeams.slice(0,15)},{title:'Group of 5 contenders',teams:trackedTeams.slice(15)}];
     container.replaceChildren();
     for(const group of groups){
       const heading=document.createElement('h3');heading.textContent=group.title;container.append(heading);
