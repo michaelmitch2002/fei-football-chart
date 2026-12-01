@@ -126,3 +126,5 @@ K-means has its own FEI/SOR slider, defaulting to 50/50, visible only for that m
 At 50/50 the objective is half the previous unweighted objective, with the same tested partitions. The displayed inertia is now explicitly the weighted sum of squares. Run `node tests/clusters-weighted.test.cjs` for all weeks and benchmarks at five weights, known-optimum fixtures, one-axis endpoints, and 50/50 equivalence.
 
 K-means cluster IDs now rank centers by `w * centerFEI_SD + (1-w) * centerSOR_SD`, descending, using the same slider. Cluster 1 is highest; ties use descending center FEI, then SOR, then original center index. Cards and center tooltips show the weighted score. This ordering does not change the fitted memberships or objective. Gaussian mixture and Pareto ordering remain unchanged.
+
+Within each K-means cluster, teams are also sorted descending by `w * FEI_SD + (1-w) * SOR_SD`, with FEI, SOR and team name breaking ties. This affects list order only.
