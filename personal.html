@@ -12,17 +12,17 @@
 <script src="personal-data.js?v=week13-1" defer></script>
 <script src="team-logos.js" defer></script>
 <script src="benchmark-data.js?v=1" defer></script><script src="benchmark-model.js?v=1" defer></script>
-<script src="personal.js?v=hide-fei-fit-1" defer></script>
+<script src="personal.js?v=no-joint-2" defer></script>
 </head>
 <body>
-<header><nav aria-label="Main navigation"><a href="index.html">Introduction</a><a href="chart.html">Explore the rankings</a><a href="personal.html" aria-current="page">Your top 25</a><a href="projection.html">Project the finish</a><a href="history.html" style="color:inherit;text-underline-offset:4px">Projection history</a></nav></header>
+<header><nav aria-label="Main navigation"><a href="index.html">Introduction</a><a href="chart.html">Explore the rankings</a><a href="personal.html?v=no-joint-2" aria-current="page">Your top 25</a><a href="projection.html">Project the finish</a><a href="history.html" style="color:inherit;text-underline-offset:4px">Projection history</a></nav></header>
 <main>
 <h1>How do you rank?</h1>
 <p>Make your top 25 and see how your rankings compare to our naive FEI + SOR rankings. FEI represents <em>how you play</em>, and SOR represents <em>who you play</em>.</p>
 <form id="personal-form">
 <p class="muted">Choose a team from each dropdown. Teams already selected at another rank are unavailable. #1 is your highest-ranked team. Your choices stay in this browser; Submit calculates the fits on your device.</p>
 <label for="personal-fit-loss">Fit objective</label><select id="personal-fit-loss"><option value="uniform">Least squares · equal weight</option><option value="weighted">Weighted least squares · 1/√rank</option></select>
-<label data-benchmark-fit hidden><input type="checkbox" id="personal-joint-fit" disabled> Also fit benchmark FEI + weights (joint nonlinear least squares)</label><p class="muted">The #12 team benchmark uses that week’s #12 FEI. Its SOR is estimated from the probability model; published benchmarks are unchanged.</p><p class="muted" data-benchmark-fit hidden>Joint fitting varies benchmark FEI within the week’s FBS range, with an approximate derivative-free search of the same rank-error objective. Estimated SOR uses the probability model; published benchmarks are unchanged.</p><p class="muted">Fits use Week 13 FEI and SOR, with all completed games through Week 13 for head-to-head criteria.</p><div id="rank-inputs" class="entry-grid"></div>
+<p class="muted">The #12 team benchmark uses that week’s #12 FEI. Its SOR is estimated from the probability model; published benchmarks are unchanged.</p><p class="muted">Fits use Week 13 FEI and SOR, with all completed games through Week 13 for head-to-head criteria.</p><div id="rank-inputs" class="entry-grid"></div>
 <p id="form-error" class="error" role="alert" hidden></p>
 <div class="actions"><button type="submit" id="submit-ranking">Submit your top 25</button><span class="muted" id="draft-status" aria-live="polite"></span></div>
 </form>
