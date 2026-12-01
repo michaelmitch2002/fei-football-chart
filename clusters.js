@@ -45,7 +45,7 @@
     for(const c of algorithm==='pareto'?[]:result.clusters){
       const active=!focus||c.id===focus;
       const center=svgNode('g',{opacity:active?1:.15,'aria-label':`Cluster ${c.id} center`,role:'img'});
-      center.append(svgNode('title',{},`Cluster ${c.id} center · ${c.members.length} teams · FEI ${c.x.toFixed(3)} SD · SOR ${c.y.toFixed(3)} SD`));
+      center.append(svgNode('title',{},`Cluster ${c.id} center · ${c.members.length} teams · FEI ${c.x.toFixed(3)} SD · SOR ${c.y.toFixed(3)} SD${algorithm==='kmeans'?` · weighted center score ${c.score.toFixed(3)}`:''}`));
       center.append(svgNode('path',{d:`M ${x(c.x)-5} ${y(c.y)} H ${x(c.x)+5} M ${x(c.x)} ${y(c.y)-5} V ${y(c.y)+5}`,fill:'none',stroke:'var(--page)','stroke-width':5,'pointer-events':'none'}));
       center.append(svgNode('path',{d:`M ${x(c.x)-5} ${y(c.y)} H ${x(c.x)+5} M ${x(c.x)} ${y(c.y)-5} V ${y(c.y)+5}`,fill:'none',stroke:color(c.id),'stroke-width':2,'pointer-events':'none'}));svg.append(center);
     }
@@ -56,7 +56,7 @@
     for(const c of result.clusters){
       const card=element('section',undefined,'cluster-card'+(focus===c.id?' selected-card':'')),heading=element('h3'),swatch=element('span',undefined,'swatch');swatch.style.setProperty('--cluster-color',color(c.id));heading.append(swatch,element('span',`${groupName()} ${c.id} · ${c.members.length} ${c.members.length===1?'team':'teams'}`));
       const button=element('button',focus===c.id?'Show all groups':'Highlight '+groupName().toLowerCase()+' '+c.id);button.type='button';button.setAttribute('aria-pressed',String(focus===c.id));button.addEventListener('click',()=>setFocus(focus===c.id?0:c.id));
-      card.append(heading,element('p',(algorithm==='pareto'?`${c.selectedCount} selected${c.partial?' · cutoff front':''}`:`Center: FEI ${c.x.toFixed(2)} SD · SOR ${c.y.toFixed(2)} SD`)+(algorithm==='gmm'?` · mixture weight ${(c.weight*100).toFixed(1)}%`:''),'muted'),button);
+      card.append(heading,element('p',(algorithm==='pareto'?`${c.selectedCount} selected${c.partial?' · cutoff front':''}`:`Center: FEI ${c.x.toFixed(2)} SD · SOR ${c.y.toFixed(2)} SD`)+(algorithm==='kmeans'?` · weighted center score ${c.score.toFixed(3)}`:'')+(algorithm==='gmm'?` · mixture weight ${(c.weight*100).toFixed(1)}%`:''),'muted'),button);
       const ul=element('ul');for(const p of c.members.sort((a,b)=>b.x-a.x||b.y-a.y||a.team.localeCompare(b.team))){const li=element('li',undefined,'team-label');if(personalLogos[p.team]){const image=element('img');image.src=personalLogos[p.team];image.alt='';image.loading='lazy';image.addEventListener('error',()=>{image.hidden=true;});li.append(image);}li.append(element('span',p.team+(algorithm==='pareto'&&p.selected?' · selected':'')+(algorithm==='gmm'?` · ${(p.probability*100).toFixed(1)}%`:'')));ul.append(li);}card.append(ul);list.append(card);
     }
   }
@@ -68,7 +68,7 @@
     $('pareto-controls').hidden=!enabled;$('pareto-selection').hidden=!enabled;
     $('cluster-focus-label').textContent=enabled?'Highlight a front':'Highlight a cluster';
     $('cluster-membership-title').textContent=enabled?'Pareto fronts':'Cluster membership';
-    $('cluster-membership-note').textContent=enabled?'Front 1 is non-dominated; subsequent fronts are found after removing earlier fronts. These are dominance layers, not groups of similar teams.':'Cluster numbers are identifiers, not rankings or playoff tiers. They are ordered by center FEI for navigation and are recomputed independently for each week and benchmark.';
+    $('cluster-membership-note').textContent=enabled?'Front 1 is non-dominated; subsequent fronts are found after removing earlier fronts. These are dominance layers, not groups of similar teams.':algorithm==='kmeans'?'Clusters are ranked by weighted center score: w × center FEI (SD) + (1 − w) × center SOR (SD), using the axis slider. Cluster 1 has the highest score. Ties use center FEI, then SOR. Changing the slider recalculates membership and ranking.':'Cluster numbers are identifiers, not rankings or playoff tiers. They are ordered by center FEI for navigation and are recomputed independently for each week and benchmark.';
     $('cluster-plot-description').textContent=enabled?'Each axis uses population standard deviations across all FBS teams in the selected week. Color identifies the Pareto front. Thick, filled rings mark the selected 12; hollow rings mark everyone else. Select a logo to see its front and selection status. Pareto fronts need not form a straight dividing line. On a small screen, swipe the plot horizontally.':clusteringDescription;
     $('pareto-table').replaceChildren();if(!enabled)return;
     $('pareto-weight-label').textContent=`FEI ${Math.round(feiWeight*100)}% · SOR ${100-Math.round(feiWeight*100)}%`;

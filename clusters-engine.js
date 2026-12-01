@@ -44,8 +44,8 @@
       if(!best||inertia<best.inertia-1e-12)best={centers:centers.map(c=>({...c})),labels:[...labels],inertia,iterations};
     }
     if(!best)throw Error('Clustering did not converge; no results were displayed');
-    const order=best.centers.map((c,i)=>({...c,old:i})).sort((a,b)=>b.x-a.x||b.y-a.y),mapping=new Map(order.map((c,i)=>[c.old,i]));
-    const clusters=order.map((c,i)=>({id:i+1,x:c.x,y:c.y,members:[]}));
+    const order=best.centers.map((c,i)=>({...c,score:feiWeight===null?c.x:wx*c.x+wy*c.y,old:i})).sort((a,b)=>b.score-a.score||b.x-a.x||b.y-a.y||a.old-b.old),mapping=new Map(order.map((c,i)=>[c.old,i]));
+    const clusters=order.map((c,i)=>({id:i+1,x:c.x,y:c.y,score:c.score,members:[]}));
     points.forEach((p,i)=>clusters[mapping.get(best.labels[i])].members.push({...p,cluster:mapping.get(best.labels[i])+1}));
     return {clusters,feiWeight,inertia:best.inertia,iterations:best.iterations,starts,k,points:clusters.flatMap(c=>c.members)};
   }

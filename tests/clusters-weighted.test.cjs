@@ -16,7 +16,8 @@ for(const week of [11,12,13])for(const benchmark of [1,2,3,4,5]){
   assert.equal(fit.clusters.length,23);assert.equal(new Set(fit.points.map(p=>p.team)).size,138);
   let total=0;
   for(const group of fit.clusters){
-   assert(group.members.length>0);
+   assert(group.members.length>0);assert(Math.abs(group.score-(w*group.x+(1-w)*group.y))<1e-12);
+   assert.equal(group.id,fit.clusters.indexOf(group)+1);if(group.id>1)assert(fit.clusters[group.id-2].score>=group.score);
    for(const axis of ['x','y'])assert(Math.abs(group[axis]-group.members.reduce((s,p)=>s+p[axis],0)/group.members.length)<1e-12);
    for(const p of group.members){total+=dist(p,group);assert(dist(p,group)<=Math.min(...fit.clusters.map(g=>dist(p,g)))+1e-10);}
   }
