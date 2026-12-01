@@ -17,13 +17,16 @@
     return count===0?'out':count===pairs.length?'in':'conditional';
   }
   function projected(data, results, championships, benchmark){
+    const estimated=benchmark===3,model=estimated?createBenchmarkModel(benchmarkData):null,fei=estimated?model.top12(data.week):null;
+    const estimates=estimated?new Map(model.rows(data.week,fei).map(r=>[r[0],r[1]])):null;
     return Object.keys(data.baseline).map(team=>{
       const base=data.baseline[team],record=[...base.record];
+      const baseline=estimated?estimates.get(team):base.sor[benchmark];
       let change=0,expected=0,losses=0,played=0;
       const add=game=>{
         const winner=results[game.id];
         if(!winner || !game.losses[team] || ![game.away,game.home].includes(winner))return;
-        const loss=Number(winner!==team),e=game.losses[team][benchmark];
+        const loss=Number(winner!==team),e=estimated?model.future(data.week,game.id,team,fei):game.losses[team][benchmark];
         change+=e-loss;expected+=e;losses+=loss;played++;record[loss]++;
       };
       data.games.forEach(add);
@@ -34,7 +37,7 @@
         const ready=conference.gameIds.filter(k=>data.games.some(g=>g.id===k)).every(k=>results[k]);
         if(ready && possibilities(conference,results).some(p=>p.id===id))add(game);
       }
-      return {team,fei:base.fei,baseline:base.sor[benchmark],sor:base.sor[benchmark]+change,change,expected,losses,played,record};
+      return {team,fei:base.fei,baseline,sor:baseline+change,change,expected,losses,played,record};
     }).sort((a,b)=>b.sor-a.sor || a.team.localeCompare(b.team));
   }
   function ranked(data,results,championships,benchmark,feiWeight=.5,headToHead=true){

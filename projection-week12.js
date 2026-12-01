@@ -6,7 +6,7 @@
   try{
     const saved=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem('fei-projection-week12-v2')||localStorage.getItem('fei-projection-week12-v1')||'null');
     if(saved){
-      if([0,1,2].includes(saved.benchmark))state.benchmark=saved.benchmark;
+      if([0,1,2,3].includes(saved.benchmark))state.benchmark=saved.benchmark;
       if(Number.isFinite(saved.feiWeight) && saved.feiWeight>=0 && saved.feiWeight<=1)state.feiWeight=saved.feiWeight;
       if(typeof saved.headToHead==='boolean')state.headToHead=saved.headToHead;
       let defaultsChanged=false;
@@ -126,12 +126,12 @@
     const regular=D.games.filter(g=>state.results[g.id]).length;
     const titles=Object.values(state.championships).filter(id=>state.results[id]).length;
     document.getElementById('projection-status').textContent=regular+' of '+D.games.length+' regular-season games selected · '+titles+' championship results selected. Scores use all 138 FBS teams; playoff eligibility is limited to the 20 tracked contenders.';
-    document.getElementById('projection-caption').textContent=['Elite','Good','Average'][state.benchmark]+' benchmark · '+(state.headToHead?'head-to-head applied':'score-only ranking')+' · Week 12 FEI ratings held fixed.';
+    document.getElementById('projection-caption').textContent=['Elite','Good','Average','#12 team · estimated'][state.benchmark]+' benchmark · '+(state.headToHead?'head-to-head applied':'score-only ranking')+' · Week 12 FEI ratings held fixed.';
     document.getElementById('projection-weights').textContent='FEI '+(state.feiWeight*100).toFixed(0)+'% · SOR '+((1-state.feiWeight)*100).toFixed(0)+'%';
     ProjectionChart.render(rows,D.tracked,state.headToHead);
     ProjectionPlayoff.render(D,rows,state.results,state.championships);
   }
-  const benchmark=document.getElementById('projection-benchmark');benchmark.value=String(state.benchmark);
+  const benchmark=document.getElementById('projection-benchmark');benchmark.options[3].textContent='#12 team · FEI '+createBenchmarkModel(benchmarkData).top12(D.week).toFixed(2)+' · estimated';benchmark.value=String(state.benchmark);
   benchmark.addEventListener('change',()=>{state.benchmark=Number(benchmark.value);renderProjection();save();});
   const weight=document.getElementById('projection-weight');weight.value=String(state.feiWeight*100);
   weight.addEventListener('input',()=>{state.feiWeight=Number(weight.value)/100;renderProjection();save();});

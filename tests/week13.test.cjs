@@ -60,17 +60,17 @@ assert.equal(old.D.week,12);assert.equal(old.D.games.length,19);assert.equal(old
 assert(read('projection-week12.js').includes('fei-projection-week12-v3'));
 // Execute the current controller and actual chart/bracket renderers against a small DOM.
 const ids=new Map();class Element{
- constructor(tag){this.tagName=tag;this.children=[];this.events={};this.value='';this.style={};this.options=[];}
+ constructor(tag){this.tagName=tag;this.children=[];this.events={};this.value='';this.style={};this.options=[{},{},{},{}];}
  set id(v){this._id=v;ids.set(v,this);}get id(){return this._id;}
  append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.children=nodes;}
  addEventListener(n,fn){this.events[n]=fn;}setAttribute(n,v){this[n]=v;}
  getBoundingClientRect(){return {width:736,height:400,left:0,top:0};}
 }
 for(const id of ['projection-games','projection-conferences','projection-benchmark','clear-projection','projection-status','projection-caption','projection-weight','projection-h2h','projection-weights','projection-bubbles','projection-playoff','playoff-first-out','playoff-status']){const n=new Element('div');n.id=id;}
-ids.get('projection-benchmark').options=[{},{},{}];
+ids.get('projection-benchmark').options=[{},{},{},{}];
 ctx.document={createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),getElementById:id=>ids.get(id)};
 const reads=[],writes=[];ctx.localStorage={getItem:k=>{reads.push(k);return null;},setItem:(k,v)=>writes.push(k)};ctx.window=ctx;
-for(const f of ['team-logos.js','projection-chart.js','projection-playoff.js','projection.js'])vm.runInContext(read(f),ctx);
+for(const f of ['benchmark-data.js','benchmark-model.js','team-logos.js','projection-chart.js','projection-playoff.js','projection.js'])vm.runInContext(read(f),ctx);
 assert.deepEqual(reads,['fei-projection-week13-v3']);assert.equal(ids.get('projection-conferences').children.length,9);
 assert(ids.get('projection-games').children[0].textContent.includes('No remaining'));
 assert(ids.get('playoff-status').textContent.startsWith('Projected 12-team field'));

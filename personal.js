@@ -4,7 +4,8 @@
   const latestWeek = Object.keys(weeklyRatings).filter(week => weekSnapshots[week] && headToHeadSnapshots[week]).sort((a,b)=>Number(b)-Number(a))[0];
   const names = weeklyRatings[latestWeek].map(row => row[0]).sort((a,b) => a.localeCompare(b));
   const canonical = new Map(names.map(name => [name.toLowerCase(),name]));
-  const benchmarkNames = ['Elite','Good','Average'];
+  const benchmarkNames = ['Elite','Good','Average','#12 team','Joint fitted benchmark'];
+  const BM=createBenchmarkModel(benchmarkData),jointInput=$('personal-joint-fit');
   const lossInput=$('personal-fit-loss');
   const storageKey = 'fei-personal-ranking-v1';
   let saved = {}, submitted = null, currentFits = [], worker = null, busy = false;
@@ -33,37 +34,43 @@
   }
   updateChoices();
   lossInput.value=saved.fitLoss==='weighted'?'weighted':'uniform';
+  jointInput.checked=!!saved.jointFit;jointInput.addEventListener('change',saveDraft);
   lossInput.addEventListener('change',saveDraft);
   function saveDraft() {
-    try { localStorage.setItem(storageKey,JSON.stringify({week:latestWeek,fitLoss:lossInput.value,teams:inputs.map(input=>input.value)})); $('draft-status').textContent='Draft saved in this browser'; }
+    try { localStorage.setItem(storageKey,JSON.stringify({week:latestWeek,fitLoss:lossInput.value,jointFit:jointInput.checked,teams:inputs.map(input=>input.value)})); $('draft-status').textContent='Draft saved in this browser'; }
     catch { $('draft-status').textContent='Browser storage unavailable; keep this page open to retain your draft'; }
     if (submitted) $('progress').textContent='Your entries changed. Submit again to update the results.';
   }
   inputs.forEach((input,i) => input.addEventListener('change',()=>{updateChoices();updateLogo(input,entryLogos[i]);saveDraft();}));
   function error(message) { $('form-error').textContent=message; $('form-error').hidden=false; }
   function setBusy(value) {
-    busy=value; $('submit-ranking').disabled=value; lossInput.disabled=value;
+    busy=value; $('submit-ranking').disabled=value; lossInput.disabled=value;jointInput.disabled=value;
     inputs.forEach(input=>input.disabled=value); $('personal-form').setAttribute('aria-busy',String(value));
   }
-  // Run the exact chart optimizer in a worker so the entry form remains responsive.
-  const workerSource = [buildScores,applyHeadToHead,rankMSE,fitWeight].map(fn=>fn.toString()).join('\n') + `
+  // Run fixed-benchmark exact fits and optional joint approximate fits in a worker.
+  const workerSource = [buildScores,applyHeadToHead,rankMSE,fitWeight,createBenchmarkModel].map(fn=>fn.toString()).join('\n') + `
     self.onmessage = ({data}) => {
       try {
         const wins = new Set(data.games.map(([winner,loser])=>winner+'\\u0000'+loser));
-        const fits=[];
+        const fits=[],model=createBenchmarkModel(data.curves);
         for(let benchmark=1;benchmark<=3;benchmark++) for(const h2h of [false,true]) {
           fits.push({...fitWeight(data.ratings,data.records,data.teams,benchmark,h2h?wins:null,data.weighted),benchmark,h2h});
           self.postMessage({progress:fits.length});
         }
+        for(const h2h of [false,true]) {
+          const fei=model.top12(data.week),fit=fitWeight(data.ratings,model.rows(data.week,fei),data.teams,1,h2h?wins:null,data.weighted);
+          fits.push({...fit,benchmark:4,fei,rank:model.rank(data.week,fei),h2h});self.postMessage({progress:fits.length});
+        }
+        if(data.joint)for(const h2h of [false,true]){fits.push({...model.fit(data.week,data.teams,h2h,data.weighted,data.games),benchmark:5,h2h});self.postMessage({progress:fits.length});}
         self.postMessage({fits});
       } catch(error) { self.postMessage({error:error.message}); }
     };`;
   function cell(row,text,tag='td') { const element=document.createElement(tag); element.textContent=text; row.append(element); return element; }
   const percent = value => (value*100).toFixed(2)+'%';
-  function fitLabel(fit) { return benchmarkNames[fit.benchmark-1]+' · '+(fit.h2h?'Head-to-head':'Score-only'); }
+  function fitLabel(fit) { return benchmarkNames[fit.benchmark-1]+(fit.fei!==undefined?' · FEI '+fit.fei.toFixed(3)+' (~#'+fit.rank+')':'')+' · '+(fit.h2h?'Head-to-head':'Score-only'); }
   function compare() {
     const fit=currentFits[Number($('fit-choice').value)]; if (!fit || !submitted) return;
-    let rows=buildScores(weeklyRatings[submitted.week],weekSnapshots[submitted.week].record,fit.weight,fit.benchmark);
+    let rows=buildScores(weeklyRatings[submitted.week],fit.benchmark>3?BM.rows(submitted.week,fit.fei):weekSnapshots[submitted.week].record,fit.weight,fit.benchmark>3?1:fit.benchmark);
     if (fit.h2h) rows=applyHeadToHead(rows,headToHeadSnapshots[submitted.week]);
     const ranks=new Map(rows.map(row=>[row.team,row.rank]));
     const body=$('rank-comparison').querySelector('tbody'); body.replaceChildren();
@@ -87,11 +94,11 @@
     fits.forEach((fit,index)=>{
       const best=Math.abs(fit.mse-minimum)<1e-10, row=document.createElement('tr');
       if(best) row.classList.add('best');
-      cell(row,benchmarkNames[fit.benchmark-1]); cell(row,fit.h2h?'Head-to-head':'Score-only'); cell(row,percent(1-fit.weight)); cell(row,percent(fit.weight)); cell(row,fit.mse.toFixed(2)); cell(row,best?'Closest match':''); body.append(row);
+      cell(row,benchmarkNames[fit.benchmark-1]+(fit.fei!==undefined?' · FEI '+fit.fei.toFixed(3)+' (~#'+fit.rank+')':'')); cell(row,fit.h2h?'Head-to-head':'Score-only'); cell(row,percent(1-fit.weight)); cell(row,percent(fit.weight)); cell(row,fit.mse.toFixed(2)); cell(row,best?'Closest match':''); body.append(row);
       const option=document.createElement('option'); option.value=String(index); option.textContent=fitLabel(fit)+(best?' · Closest match':''); $('fit-choice').append(option);
     });
     $('fit-choice').value=String(fits.indexOf(winners[0])); compare(); $('personal-results').hidden=false;
-    $('progress').textContent='All six fits complete. Your closest match is highlighted below.';
+    $('progress').textContent='All '+fits.length+' fits complete. Your closest match is highlighted below.';
   }
   $('fit-choice').addEventListener('change',compare);
   $('personal-form').addEventListener('submit',event=>{
@@ -102,19 +109,19 @@
     const seen=new Set();
     for(let i=0;i<teams.length;i++) { if(seen.has(teams[i])) { error(teams[i]+' appears more than once. Select 25 different teams.'); inputs[i].focus(); return; } seen.add(teams[i]); }
     inputs.forEach((input,i)=>input.value=teams[i]); saveDraft();
-    submitted={week:latestWeek,teams,weighted:lossInput.value==='weighted'}; $('personal-results').hidden=true; setBusy(true);
-    $('progress').textContent='Fitting your ranking across all three benchmarks and both rules…';
+    submitted={week:latestWeek,teams,weighted:lossInput.value==='weighted',joint:jointInput.checked}; $('personal-results').hidden=true; setBusy(true);
+    $('progress').textContent='Fitting published benchmarks, the #12 team benchmark'+(submitted.joint?' and benchmark FEI jointly':'')+'…';
     try {
       if(worker) worker.terminate();
       const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
       try { worker=new Worker(url); } finally { URL.revokeObjectURL(url); }
       worker.onmessage=({data})=>{
-        if(data.progress) $('progress').textContent='Fitting your ranking: '+data.progress+' of 6 complete…';
+        if(data.progress) $('progress').textContent='Fitting your ranking: '+data.progress+' of '+(submitted.joint?10:8)+' complete…';
         if(data.fits) { setBusy(false); render(data.fits); worker.terminate(); worker=null; }
         if(data.error) { setBusy(false); error('The fit could not finish: '+data.error); $('progress').textContent=''; worker.terminate(); worker=null; }
       };
       worker.onerror=()=>{ setBusy(false); error('The fit could not run in this browser. Please try again in an updated browser.'); $('progress').textContent=''; worker?.terminate(); worker=null; };
-      worker.postMessage({ratings:weeklyRatings[submitted.week],records:weekSnapshots[submitted.week].record,games:headToHeadSnapshots[submitted.week],teams,weighted:submitted.weighted});
+      worker.postMessage({week:submitted.week,joint:submitted.joint,curves:{[submitted.week]:benchmarkData[submitted.week]},ratings:weeklyRatings[submitted.week],records:weekSnapshots[submitted.week].record,games:headToHeadSnapshots[submitted.week],teams,weighted:submitted.weighted});
     } catch { setBusy(false); error('The fit could not start in this browser. Your draft has been retained where browser storage is available.'); $('progress').textContent=''; }
   });
 })();

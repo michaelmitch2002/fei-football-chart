@@ -139,7 +139,7 @@ assert(outsideChampion.field.every(r=>D.tracked.includes(r.team)));assert(!outsi
 // Smoke-test the real page code and its event handlers with a minimal DOM.
 const ids=new Map();
 class Element{
-  constructor(tag){this.tagName=tag;this.children=[];this.events={};this.value='';this.style={};}
+  constructor(tag){this.tagName=tag;this.children=[];this.events={};this.value='';this.style={};this.options=[{},{},{},{}];}
   set id(v){this._id=v;ids.set(v,this);}get id(){return this._id;}
   append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.children=nodes;}
   addEventListener(name,fn){this.events[name]=fn;}
@@ -149,6 +149,7 @@ class Element{
 for(const id of ['projection-games','projection-conferences','projection-benchmark','clear-projection','projection-status','projection-caption','projection-weight','projection-h2h','projection-weights','projection-bubbles','projection-playoff','playoff-first-out','playoff-status']){const n=new Element('div');n.id=id;}
 context.document={createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),getElementById:id=>ids.get(id)};
 context.localStorage={getItem:()=>null,setItem:()=>{}};context.window=context;
+for(const f of ['benchmark-data.js','benchmark-model.js'])vm.runInContext(fs.readFileSync(path.join(site,f),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(site,'team-logos.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(site,'projection-week12-chart.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(site,'projection-week12-playoff.js'),'utf8'),context);
