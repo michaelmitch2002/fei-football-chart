@@ -86,7 +86,7 @@
       $('cluster-error').hidden=true;focus=0;
       const fei=benchmark===4?BM.top12(week):benchmark===6?BM.top4(week):customFei[week]??BM.top12(week),custom=benchmark>3;
       $('cluster-custom-field').hidden=benchmark!==5;$('cluster-custom-fei').min=BM.bounds(week)[0];$('cluster-custom-fei').max=BM.bounds(week)[1];$('cluster-custom-fei').value=fei;
-      $('cluster-benchmark').options[5].textContent='#4 team · wins above the bye · FEI '+BM.top4(week).toFixed(2)+' · estimated';
+      $('cluster-benchmark').options[4].textContent='#4 team · wins above the bye · FEI '+BM.top4(week).toFixed(2)+' · estimated';
       $('cluster-benchmark').options[3].textContent='#12 team · FEI '+BM.top12(week).toFixed(2)+' · estimated';
       const records=custom?BM.rows(week,fei):weekSnapshots[week].record;
       const key=algorithm+'|'+(algorithm==='pareto'?feiWeight:algorithm==='kmeans'?kmeansWeight:'')+'|'+week+'|'+benchmark+'|'+(custom?fei:'published');

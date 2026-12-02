@@ -9,7 +9,7 @@
 <style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 5rem);margin:0 auto;border:0}</style>
 </head>
 <body>
-<nav aria-label="Main navigation" style="display:flex;flex-wrap:wrap;gap:12px 28px;margin:0 0 16px;font:400 16px/1.5 system-ui,sans-serif"><a href="index.html" style="color:inherit;text-underline-offset:4px">Introduction</a><a href="chart.html?v=bye-1" aria-current="page" style="color:inherit;text-underline-offset:4px">Explore the rankings</a><a href="personal.html?v=bye-1" style="color:inherit;text-underline-offset:4px">Your top 25</a><a href="projection.html?v=bye-1" style="color:inherit;text-underline-offset:4px">Project the finish</a><a href="history.html" style="color:inherit;text-underline-offset:4px">Projection history</a><a href="clusters.html?v=bye-1" style="color:inherit;text-underline-offset:4px">Team clusters</a></nav>
+<nav aria-label="Main navigation" style="display:flex;flex-wrap:wrap;gap:12px 28px;margin:0 0 16px;font:400 16px/1.5 system-ui,sans-serif"><a href="index.html" style="color:inherit;text-underline-offset:4px">Introduction</a><a href="chart.html?v=bye-2" aria-current="page" style="color:inherit;text-underline-offset:4px">Explore the rankings</a><a href="personal.html?v=bye-1" style="color:inherit;text-underline-offset:4px">Your top 25</a><a href="projection.html?v=bye-1" style="color:inherit;text-underline-offset:4px">Project the finish</a><a href="history.html" style="color:inherit;text-underline-offset:4px">Projection history</a><a href="clusters.html?v=bye-2" style="color:inherit;text-underline-offset:4px">Team clusters</a></nav>
 <iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="College Football Ratings and Schedule Strength" data-srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
 &lt;head&gt;
@@ -1562,7 +1562,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;select class=&quot;form-select&quot; id=&quot;fei-benchmark&quot;&gt;
         &lt;option value=&quot;1&quot;&gt;Elite (~#5)&lt;/option&gt;
         &lt;option value=&quot;2&quot;&gt;Good (~#27)&lt;/option&gt;
-        &lt;option value=&quot;3&quot;&gt;Average (~#60)&lt;/option&gt;&lt;option value=&quot;4&quot;&gt;#12 team · estimated&lt;/option&gt;&lt;option value=&quot;5&quot;&gt;Custom benchmark&lt;/option&gt;&lt;option value=&quot;6&quot;&gt;#4 team · wins above the bye · estimated&lt;/option&gt;
+        &lt;option value=&quot;3&quot;&gt;Average (~#60)&lt;/option&gt;&lt;option value=&quot;4&quot;&gt;#12 team · estimated&lt;/option&gt;&lt;option value=&quot;6&quot;&gt;#4 team · wins above the bye · estimated&lt;/option&gt;&lt;option value=&quot;5&quot;&gt;Custom benchmark&lt;/option&gt;
       &lt;/select&gt;
     &lt;/label&gt;
   &lt;/div&gt;
@@ -1964,7 +1964,7 @@ function createBenchmarkModel(data){
   root.querySelectorAll(&#x27;[data-measure-description]&#x27;).forEach(p=&gt;{p.hidden=p.dataset.measureDescription!==measure;});
   scheduleData=metricCol&gt;3?BM.rows(week,benchmarkFei(),&#x27;schedule&#x27;):weekSnapshots[week].schedule;recordData=recordsFor();
   root.querySelector(&#x27;#fei-custom-benchmark&#x27;).hidden=metricCol!==5||measure===&#x27;fei&#x27;;customInput.min=BM.bounds(week)[0];customInput.max=BM.bounds(week)[1];customInput.value=benchmarkFei();root.querySelector(&#x27;#fei-custom-rank&#x27;).textContent=&#x27; (~#&#x27;+BM.rank(week,benchmarkFei())+&#x27;)&#x27;;
-  dropdown.options[5].textContent=&#x27;#4 team · wins above the bye · FEI &#x27;+BM.top4(week).toFixed(2)+&#x27; · estimated&#x27;;
+  dropdown.options[4].textContent=&#x27;#4 team · wins above the bye · FEI &#x27;+BM.top4(week).toFixed(2)+&#x27; · estimated&#x27;;
   dropdown.options[3].textContent=&#x27;#12 team · FEI &#x27;+BM.top12(week).toFixed(2)+&#x27; · estimated&#x27;;
   root.querySelector(&#x27;.fei-snapshot-label&#x27;).textContent=`2026 · Through Week ${week} · All ${scheduleData.length} FBS teams`;
   root.querySelector(&#x27;.fei-source-date&#x27;).textContent=`FEI: through Week ${week}${measure===&#x27;expectedRecord&#x27;?&#x27; · PGWE: December 1, 2026 source, games through &#x27;+postgameData.weeks[week].through:&#x27;&#x27;} · AP poll and FanDuel odds snapshot: November 22, 2026`;
