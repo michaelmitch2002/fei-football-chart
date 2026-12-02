@@ -49,7 +49,7 @@ assert([...field.field,...field.firstOut].every(r=>D.tracked.includes(r.team)&&r
 const outer=read('chart.html'),decode=s=>s.replace(/&quot;/g,'"').replace(/&#x27;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const inner=decode(outer.match(/srcdoc="([\s\S]*?)"/)[1]);
 assert(inner.includes('<option value="13" selected>Week 13</option>'));
-const committee=JSON.parse(inner.match(/const committeeSnapshots=([^\n]+);/)[1]);assert.equal(committee[13].teams.length,0);assert.equal(committee[13].expected,'December 1, 2026');assert.equal(committee[12].teams.length,25);
+const committee=JSON.parse(inner.match(/const committeeSnapshots=([^\n]+);/)[1]);assert.equal(committee[13].teams.length,25);assert.equal(committee[13].released,'December 1, 2026');assert.equal(committee[13].through,'November 28, 2026');assert.deepEqual(committee,JSON.parse(read('data/committee-snapshots.json')));assert.equal(committee[12].teams.length,25);
 for(const script of inner.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new vm.Script(script[1]);
 assert(read('personal.js').includes('const latestWeek = Object.keys(weeklyRatings)'));
 assert(read('personal.html').includes('Fits use Week 13'));
@@ -80,4 +80,4 @@ assert(writes.every(k=>k==='fei-projection-week13-v3'));
 ids.get('projection-benchmark').value='0';ids.get('projection-benchmark').events.change();assert(ids.get('projection-caption').textContent.includes('Elite'));
 ids.get('clear-projection').events.click();assert.equal(ids.get('championship-winner-0').value,'Georgia');
 ids.get('projection-weight').value='100';ids.get('projection-weight').events.input();assert.equal(ids.get('projection-weights').textContent,'FEI 100% · SOR 0%');
-console.log('PASS: Week 13 data, 138 verified records, historical snapshots, 764 H2H games, nine settled championships, Vegas defaults, both-participant SOR updates, score/H2H parity, pending committee rankings, archived page isolation and live controller events.');
+console.log('PASS: Week 13 data, 138 verified records, historical snapshots, 764 H2H games, nine settled championships, Vegas defaults, both-participant SOR updates, score/H2H parity, published December 1 committee rankings, archived page isolation and live controller events.');

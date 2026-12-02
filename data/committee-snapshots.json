@@ -64,8 +64,35 @@
     ]
   },
   "13": {
-    "teams": [],
-    "expected": "December 1, 2026",
-    "source": "https://collegefootballplayoff.com/rankings.aspx"
+    "released": "December 1, 2026",
+    "through": "November 28, 2026",
+    "source": "https://collegefootballplayoff.com/news/2026/12/1/rankings",
+    "teams": [
+      "Georgia",
+      "Utah",
+      "Texas",
+      "Notre Dame",
+      "Tennessee",
+      "Miami",
+      "Wake Forest",
+      "BYU",
+      "Texas Tech",
+      "Iowa",
+      "Indiana",
+      "USC",
+      "Alabama",
+      "UCLA",
+      "Oklahoma",
+      "Arizona",
+      "Oregon",
+      "Houston",
+      "Florida",
+      "Ohio State",
+      "Ole Miss",
+      "Washington",
+      "Auburn",
+      "Kentucky",
+      "Wisconsin"
+    ]
   }
 }
