@@ -7,7 +7,7 @@
   const color=id=>{const hue=((id-1)*137.507764)%360;return `light-dark(hsl(${hue} 65% 40%),hsl(${hue} 65% 72%))`;};
   const methodName=()=>algorithm==='pareto'?'Pareto':algorithm==='gmm'?'Gaussian mixture':'K-means';
   const probabilityText=p=>algorithm==='gmm'?` · membership ${(p.probability*100).toFixed(1)}%`:'';
-  const name=()=>['Elite','Good','Average','#12 team','Custom benchmark'][benchmark-1];
+  const name=()=>['Elite','Good','Average','#12 team','Custom benchmark','#4 team · wins above the bye'][benchmark-1];
   function element(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
   function svgNode(tag,attrs={},text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;}
   function showTeam(p){selected=p.team;$('cluster-detail').textContent=`${p.team} · ${groupName()} ${p.cluster} · FEI ${p.fei.toFixed(2)} (${p.x.toFixed(3)} SD) · SOR ${p.sor.toFixed(3)} (${p.y.toFixed(3)} SD)${probabilityText(p)}${algorithm==='pareto'?(p.selected?' · Selected 12':' · Outside selected 12'):''}`;}
@@ -84,8 +84,9 @@
   function recalculate(){
     try{
       $('cluster-error').hidden=true;focus=0;
-      const fei=benchmark===4?BM.top12(week):customFei[week]??BM.top12(week),custom=benchmark>3;
+      const fei=benchmark===4?BM.top12(week):benchmark===6?BM.top4(week):customFei[week]??BM.top12(week),custom=benchmark>3;
       $('cluster-custom-field').hidden=benchmark!==5;$('cluster-custom-fei').min=BM.bounds(week)[0];$('cluster-custom-fei').max=BM.bounds(week)[1];$('cluster-custom-fei').value=fei;
+      $('cluster-benchmark').options[5].textContent='#4 team · wins above the bye · FEI '+BM.top4(week).toFixed(2)+' · estimated';
       $('cluster-benchmark').options[3].textContent='#12 team · FEI '+BM.top12(week).toFixed(2)+' · estimated';
       const records=custom?BM.rows(week,fei):weekSnapshots[week].record;
       const key=algorithm+'|'+(algorithm==='pareto'?feiWeight:algorithm==='kmeans'?kmeansWeight:'')+'|'+week+'|'+benchmark+'|'+(custom?fei:'published');

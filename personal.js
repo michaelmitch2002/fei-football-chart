@@ -4,7 +4,7 @@
   const latestWeek = Object.keys(weeklyRatings).filter(week => weekSnapshots[week] && headToHeadSnapshots[week]).sort((a,b)=>Number(b)-Number(a))[0];
   const names = weeklyRatings[latestWeek].map(row => row[0]).sort((a,b) => a.localeCompare(b));
   const canonical = new Map(names.map(name => [name.toLowerCase(),name]));
-  const benchmarkNames = ['Elite','Good','Average','#12 team','Joint fitted benchmark'];
+  const benchmarkNames = ['Elite','Good','Average','#12 team','Joint fitted benchmark','#4 team · wins above the bye'];
   const benchmarkFittingEnabled=false;
   const BM=createBenchmarkModel(benchmarkData);
   const lossInput=$('personal-fit-loss');
@@ -57,9 +57,9 @@
           fits.push({...fitWeight(data.ratings,data.records,data.teams,benchmark,h2h?wins:null,data.weighted),benchmark,h2h});
           self.postMessage({progress:fits.length});
         }
-        for(const h2h of [false,true]) {
-          const fei=model.top12(data.week),fit=fitWeight(data.ratings,model.rows(data.week,fei),data.teams,1,h2h?wins:null,data.weighted);
-          fits.push({...fit,benchmark:4,fei,rank:model.rank(data.week,fei),h2h});self.postMessage({progress:fits.length});
+        for(const benchmark of [4,6])for(const h2h of [false,true]) {
+          const fei=benchmark===6?model.top4(data.week):model.top12(data.week),fit=fitWeight(data.ratings,model.rows(data.week,fei),data.teams,1,h2h?wins:null,data.weighted);
+          fits.push({...fit,benchmark,fei,rank:model.rank(data.week,fei),h2h});self.postMessage({progress:fits.length});
         }
         if(data.joint)for(const h2h of [false,true]){fits.push({...model.fit(data.week,data.teams,h2h,data.weighted,data.games),benchmark:5,h2h});self.postMessage({progress:fits.length});}
         self.postMessage({fits});
@@ -110,13 +110,13 @@
     for(let i=0;i<teams.length;i++) { if(seen.has(teams[i])) { error(teams[i]+' appears more than once. Select 25 different teams.'); inputs[i].focus(); return; } seen.add(teams[i]); }
     inputs.forEach((input,i)=>input.value=teams[i]); saveDraft();
     submitted={week:latestWeek,teams,weighted:lossInput.value==='weighted',joint:false}; $('personal-results').hidden=true; setBusy(true);
-    $('progress').textContent='Fitting published benchmarks, the #12 team benchmark'+(submitted.joint?' and benchmark FEI jointly':'')+'…';
+    $('progress').textContent='Fitting published benchmarks, the #12 and #4 team benchmarks'+(submitted.joint?' and benchmark FEI jointly':'')+'…';
     try {
       if(worker) worker.terminate();
       const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
       try { worker=new Worker(url); } finally { URL.revokeObjectURL(url); }
       worker.onmessage=({data})=>{
-        if(data.progress) $('progress').textContent='Fitting your ranking: '+data.progress+' of '+(submitted.joint?10:8)+' complete…';
+        if(data.progress) $('progress').textContent='Fitting your ranking: '+data.progress+' of '+(submitted.joint?12:10)+' complete…';
         if(data.fits) { setBusy(false); render(data.fits); worker.terminate(); worker=null; }
         if(data.error) { setBusy(false); error('The fit could not finish: '+data.error); $('progress').textContent=''; worker.terminate(); worker=null; }
       };

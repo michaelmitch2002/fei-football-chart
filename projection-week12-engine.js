@@ -17,7 +17,7 @@
     return count===0?'out':count===pairs.length?'in':'conditional';
   }
   function projected(data, results, championships, benchmark){
-    const estimated=benchmark===3,model=estimated?createBenchmarkModel(benchmarkData):null,fei=estimated?model.top12(data.week):null;
+    const estimated=benchmark>=3,model=estimated?createBenchmarkModel(benchmarkData):null,fei=estimated?(benchmark===4?model.top4(data.week):model.top12(data.week)):null;
     const estimates=estimated?new Map(model.rows(data.week,fei).map(r=>[r[0],r[1]])):null;
     return Object.keys(data.baseline).map(team=>{
       const base=data.baseline[team],record=[...base.record];

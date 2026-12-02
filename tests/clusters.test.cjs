@@ -30,7 +30,7 @@ const ids=new Map();class Element{
  addEventListener(name,fn){this.events[name]=fn;}setAttribute(name,value){this[name]=value;}remove(){}
 }
 for(const id of ['cluster-algorithm','cluster-week','cluster-benchmark','cluster-focus','cluster-custom-field','cluster-custom-fei','cluster-chart','cluster-detail','cluster-list','cluster-method','cluster-status','cluster-error','cluster-plot-description','cluster-focus-label','pareto-controls','pareto-selection','cluster-membership-title','cluster-membership-note','pareto-table','pareto-weight-label','pareto-cutoff','pareto-weight','kmeans-controls','kmeans-weight','kmeans-weight-label'])ids.set(id,new Element('div'));
-ids.get('cluster-benchmark').options=Array.from({length:5},()=>({}));ids.get('cluster-week').value='13';ids.get('cluster-benchmark').value='2';
+ids.get('cluster-benchmark').options=Array.from({length:6},()=>({}));ids.get('cluster-week').value='13';ids.get('cluster-benchmark').value='2';
 c.document={getElementById:id=>ids.get(id),createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag)};
 for(const file of ['team-logos.js','clusters-gmm.js','clusters-pareto.js','clusters.js'])vm.runInContext(read(file),c);
 assert.equal(ids.get('cluster-list').children.length,23);assert(ids.get('cluster-status').textContent.includes('138 teams · 23 clusters'));
@@ -64,3 +64,6 @@ ids.get('cluster-algorithm').value='gmm';ids.get('cluster-algorithm').events.cha
 ids.get('cluster-algorithm').value='pareto';ids.get('cluster-algorithm').events.change();assert.equal(ids.get('kmeans-controls').hidden,true);assert.equal(ids.get('pareto-table').children.length,12);
 ids.get('cluster-algorithm').value='kmeans';ids.get('cluster-algorithm').events.change();assert.equal(ids.get('kmeans-weight-label').textContent,'FEI 80% · SOR 20%');
 console.log('PASS: K-means axis slider recalculates, preserves its weight, and hides for Gaussian mixture and Pareto.');
+
+ids.get('cluster-benchmark').value='6';ids.get('cluster-benchmark').events.change();assert(ids.get('cluster-method').textContent.includes('wins above the bye'));assert(ids.get('cluster-method').textContent.includes('1.330'));assert.equal(ids.get('cluster-list').children.length,23);assert.equal(ids.get('cluster-custom-field').hidden,true);
+console.log('PASS: #4 FEI benchmark in clustering uses Week 13 reference and keeps custom input hidden.');

@@ -56,5 +56,5 @@ function createBenchmarkModel(data){
     }
     return {...best,rank:rank(week,best.fei),evaluations,approximate:true,bounds:[w.low,w.high]};
   }
-  return {rows,rank,fit,top12:week=>data[week].top12,bounds:week=>[data[week].low,data[week].high],future:(week,id,team,fei)=>{const w=data[week],v=w.future[id]?.[team];if(!v)throw Error('Missing future expected-loss lookup');return at(w,v,fei);}};
+  return {rows,rank,fit,top12:week=>data[week].top12,top4:week=>data[week].ratings.map(r=>r[1]).sort((a,b)=>b-a)[3],bounds:week=>[data[week].low,data[week].high],future:(week,id,team,fei)=>{const w=data[week],v=w.future[id]?.[team];if(!v)throw Error('Missing future expected-loss lookup');return at(w,v,fei);}};
 }

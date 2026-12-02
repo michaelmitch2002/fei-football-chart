@@ -139,7 +139,7 @@ assert(outsideChampion.field.every(r=>D.tracked.includes(r.team)));assert(!outsi
 // Smoke-test the real page code and its event handlers with a minimal DOM.
 const ids=new Map();
 class Element{
-  constructor(tag){this.tagName=tag;this.children=[];this.events={};this.value='';this.style={};this.options=[{},{},{},{}];}
+  constructor(tag){this.tagName=tag;this.children=[];this.events={};this.value='';this.style={};this.options=[{},{},{},{},{}];}
   set id(v){this._id=v;ids.set(v,this);}get id(){return this._id;}
   append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.children=nodes;}
   addEventListener(name,fn){this.events[name]=fn;}

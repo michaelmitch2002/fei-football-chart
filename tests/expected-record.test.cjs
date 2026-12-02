@@ -22,7 +22,7 @@ for(const week of [11,12,13]){
    assert.equal(r[b+3],1+adjusted.filter(q=>q[b]>r[b]+1e-10).length);
   }
  }
- for(const fei of [c.BM.top12(week),.4]){
+ for(const fei of [c.BM.top12(week),c.BM.top4(week),.4]){
   const base=c.BM.rows(week,fei,'schedule'),baseline=c.BM.rows(week,fei,'schedule'),byTeam=new Map(baseline.map(r=>[r[0],r[1]])),custom=E.rows(base,snapshot);
   for(const row of custom){const s=snapshot.teams[row[0]];assert(Math.abs(row[1]-(byTeam.get(row[0])-(s.games-s.expectedWins)))<1e-10);}
  }
